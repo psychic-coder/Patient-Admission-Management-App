@@ -173,7 +173,7 @@ function PatientListPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto] lg:items-end">
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-search">
             Search patients
             <span className="relative mt-2 block">
               <svg
@@ -186,6 +186,7 @@ function PatientListPage() {
                 <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
               <input
+                id="patient-search"
                 className="field-control pl-10"
                 type="search"
                 placeholder="Search by patient name"
@@ -195,9 +196,10 @@ function PatientListPage() {
             </span>
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="ward-filter">
             Ward
             <select
+              id="ward-filter"
               className="field-control mt-2"
               value={ward}
               onChange={(event) => setWard(event.target.value)}
@@ -209,9 +211,10 @@ function PatientListPage() {
             </select>
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="department-filter">
             Department
             <select
+              id="department-filter"
               className="field-control mt-2"
               value={department}
               onChange={(event) => handleDepartmentChange(event.target.value)}
@@ -223,9 +226,10 @@ function PatientListPage() {
             </select>
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="doctor-filter">
             Doctor
             <select
+              id="doctor-filter"
               className="field-control mt-2"
               value={doctor}
               onChange={(event) => setDoctor(event.target.value)}
@@ -297,37 +301,50 @@ function PatientListPage() {
             )}
           </div>
         ) : (
-          <div className="space-y-3">
-            {patients.map((patient) => {
-              const isPending = Boolean(pendingId);
-              const isDischarged = patient.status === "Discharged";
-              return (
-                <article
-                  key={patient.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6"
-                >
-                  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="text-lg font-semibold text-ink">{patient.name}</h3>
-                        <span className={isDischarged ? "badge-discharged" : "badge-admitted"}>
-                          {patient.status}
-                        </span>
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+              {patients.map((patient) => {
+                const isPending = Boolean(pendingId);
+                const isDischarged = patient.status === "Discharged";
+                return (
+                  <article
+                    key={patient.id}
+                    className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="break-words text-lg font-semibold text-ink">{patient.name}</h3>
+                        <p className="mt-1 break-words text-sm text-muted">
+                          {patient.age} years · {patient.gender}
+                        </p>
                       </div>
-                      <p className="mt-1 text-sm text-muted">
-                        {patient.age} years · {patient.gender} · Admitted {patient.admissionDate}
-                      </p>
-                      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                        <span><span className="text-muted">Ward</span> <strong className="ml-1 font-medium text-ink">{patient.ward}</strong></span>
-                        <span><span className="text-muted">Department</span> <strong className="ml-1 font-medium text-ink">{patient.department}</strong></span>
-                        <span><span className="text-muted">Doctor</span> <strong className="ml-1 font-medium text-ink">{patient.doctor}</strong></span>
-                      </div>
+                      <span className={isDischarged ? "badge-discharged" : "badge-admitted"}>
+                        {patient.status}
+                      </span>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 lg:border-0 lg:pt-0">
+                    <dl className="mt-4 grid min-w-0 grid-cols-2 gap-x-3 gap-y-3 border-t border-slate-100 pt-4 text-sm">
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted">Ward</dt>
+                        <dd className="break-words font-medium text-ink">{patient.ward}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted">Admitted</dt>
+                        <dd className="break-words font-medium text-ink">{patient.admissionDate}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted">Department</dt>
+                        <dd className="break-words font-medium text-ink">{patient.department}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted">Doctor</dt>
+                        <dd className="break-words font-medium text-ink">{patient.doctor}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                       <Link
                         to={`/patients/${encodeURIComponent(patient.id)}/edit`}
                         className="button-secondary"
+                        aria-label={`Edit ${patient.name}`}
                       >
                         Edit
                       </Link>
@@ -336,6 +353,7 @@ function PatientListPage() {
                         className="button-secondary"
                         onClick={() => handleDischarge(patient)}
                         disabled={isPending || isDischarged}
+                        aria-label={`Discharge ${patient.name}`}
                       >
                         Discharge
                       </button>
@@ -347,15 +365,100 @@ function PatientListPage() {
                           setDeleteTarget(patient);
                         }}
                         disabled={isPending}
+                        aria-label={`Delete ${patient.name}`}
                       >
                         Delete
                       </button>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:block">
+              <table className="w-full table-fixed text-left">
+                <colgroup>
+                  <col className="w-[19%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[19%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[17%]" />
+                </colgroup>
+                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th scope="col" className="px-3 py-3">Patient</th>
+                    <th scope="col" className="px-3 py-3">Age / gender</th>
+                    <th scope="col" className="px-3 py-3">Ward</th>
+                    <th scope="col" className="px-3 py-3">Department / doctor</th>
+                    <th scope="col" className="px-3 py-3">Admission date</th>
+                    <th scope="col" className="px-3 py-3">Status</th>
+                    <th scope="col" className="px-3 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {patients.map((patient) => {
+                    const isPending = Boolean(pendingId);
+                    const isDischarged = patient.status === "Discharged";
+                    return (
+                      <tr key={patient.id} className="align-top">
+                        <td className="break-words px-3 py-4 font-semibold text-ink">
+                          {patient.name}
+                        </td>
+                        <td className="break-words px-3 py-4 text-slate-700">
+                          {patient.age} / {patient.gender}
+                        </td>
+                        <td className="break-words px-3 py-4 text-slate-700">{patient.ward}</td>
+                        <td className="break-words px-3 py-4">
+                          <span className="block font-medium text-ink">{patient.department}</span>
+                          <span className="mt-1 block text-xs text-muted">{patient.doctor}</span>
+                        </td>
+                        <td className="break-words px-3 py-4 text-slate-700">{patient.admissionDate}</td>
+                        <td className="px-3 py-4">
+                          <span className={isDischarged ? "badge-discharged" : "badge-admitted"}>
+                            {patient.status}
+                          </span>
+                        </td>
+                        <td className="px-3 py-4">
+                          <div className="flex flex-wrap gap-1">
+                            <Link
+                              to={`/patients/${encodeURIComponent(patient.id)}/edit`}
+                              className="button-secondary min-h-[40px] px-2 text-xs"
+                              aria-label={`Edit ${patient.name}`}
+                            >
+                              Edit
+                            </Link>
+                            <button
+                              type="button"
+                              className="button-secondary min-h-[40px] px-2 text-xs"
+                              onClick={() => handleDischarge(patient)}
+                              disabled={isPending || isDischarged}
+                              aria-label={`Discharge ${patient.name}`}
+                            >
+                              Discharge
+                            </button>
+                            <button
+                              type="button"
+                              className="button-danger-outline min-h-[40px] px-2 text-xs"
+                              onClick={() => {
+                                setDeleteError("");
+                                setDeleteTarget(patient);
+                              }}
+                              disabled={isPending}
+                              aria-label={`Delete ${patient.name}`}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 

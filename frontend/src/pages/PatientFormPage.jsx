@@ -138,9 +138,10 @@ function PatientFormPage() {
 
       <form noValidate onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="field-label sm:col-span-2">
+          <label className="field-label sm:col-span-2" htmlFor="patient-name">
             Patient name
             <input
+              id="patient-name"
               className={inputClass("name")}
               value={patient.name}
               onChange={(event) => updateField("name", event.target.value)}
@@ -151,9 +152,10 @@ function PatientFormPage() {
             {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-age">
             Age
             <input
+              id="patient-age"
               className={inputClass("age")}
               type="number"
               min="0"
@@ -166,9 +168,10 @@ function PatientFormPage() {
             {fieldErrors.age && <span className="field-error">{fieldErrors.age}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-gender">
             Gender
             <select
+              id="patient-gender"
               className={inputClass("gender")}
               value={patient.gender}
               onChange={(event) => updateField("gender", event.target.value)}
@@ -180,9 +183,10 @@ function PatientFormPage() {
             {fieldErrors.gender && <span className="field-error">{fieldErrors.gender}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-ward">
             Ward
             <select
+              id="patient-ward"
               className={inputClass("ward")}
               value={patient.ward}
               onChange={(event) => updateField("ward", event.target.value)}
@@ -194,9 +198,10 @@ function PatientFormPage() {
             {fieldErrors.ward && <span className="field-error">{fieldErrors.ward}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-department">
             Department
             <select
+              id="patient-department"
               className={inputClass("department")}
               value={patient.department}
               onChange={(event) => {
@@ -211,9 +216,10 @@ function PatientFormPage() {
             {fieldErrors.department && <span className="field-error">{fieldErrors.department}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-doctor">
             Doctor
             <select
+              id="patient-doctor"
               className={inputClass("doctor")}
               value={patient.doctor}
               onChange={(event) => updateField("doctor", event.target.value)}
@@ -226,9 +232,10 @@ function PatientFormPage() {
             {fieldErrors.doctor && <span className="field-error">{fieldErrors.doctor}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="admission-date">
             Admission date
             <input
+              id="admission-date"
               className={inputClass("admissionDate")}
               type="date"
               value={patient.admissionDate}
@@ -239,9 +246,10 @@ function PatientFormPage() {
             {fieldErrors.admissionDate && <span className="field-error">{fieldErrors.admissionDate}</span>}
           </label>
 
-          <label className="field-label">
+          <label className="field-label" htmlFor="patient-status">
             Status
             <select
+              id="patient-status"
               className={inputClass("status")}
               value={patient.status}
               onChange={(event) => updateField("status", event.target.value)}

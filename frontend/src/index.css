@@ -11,6 +11,7 @@
   input,
   select {
     font: inherit;
+    min-height: 40px;
   }
 }
 

@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import re
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Optional, Union
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends
@@ -22,7 +24,7 @@ def patient_not_found() -> JSONResponse:
     return JSONResponse(status_code=404, content={"message": "Patient not found"})
 
 
-def get_object_id(patient_id: str) -> ObjectId | None:
+def get_object_id(patient_id: str) -> Optional[ObjectId]:
     if not ObjectId.is_valid(patient_id):
         return None
     return ObjectId(patient_id)
@@ -45,10 +47,10 @@ async def options() -> dict[str, Any]:
 
 @router.get("/patients", response_model=list[PatientResponse])
 async def list_patients(
-    search: str | None = None,
-    ward: str | None = None,
-    department: str | None = None,
-    doctor: str | None = None,
+    search: Optional[str] = None,
+    ward: Optional[str] = None,
+    department: Optional[str] = None,
+    doctor: Optional[str] = None,
     db: Any = Depends(get_db),
 ) -> list[PatientResponse]:
     filters: list[dict[str, Any]] = []
@@ -86,7 +88,7 @@ async def create_patient(
 async def get_patient(
     id: str,
     db: Any = Depends(get_db),
-) -> PatientResponse | JSONResponse:
+) -> Union[PatientResponse, JSONResponse]:
     object_id = get_object_id(id)
     if object_id is None:
         return patient_not_found()
@@ -102,7 +104,7 @@ async def update_patient(
     id: str,
     patient: PatientCreate,
     db: Any = Depends(get_db),
-) -> PatientResponse | JSONResponse:
+) -> Union[PatientResponse, JSONResponse]:
     object_id = get_object_id(id)
     if object_id is None:
         return patient_not_found()
@@ -125,7 +127,7 @@ async def update_patient(
 async def discharge_patient(
     id: str,
     db: Any = Depends(get_db),
-) -> PatientResponse | JSONResponse:
+) -> Union[PatientResponse, JSONResponse]:
     object_id = get_object_id(id)
     if object_id is None:
         return patient_not_found()
@@ -151,7 +153,7 @@ async def discharge_patient(
 async def delete_patient(
     id: str,
     db: Any = Depends(get_db),
-) -> Response | JSONResponse:
+) -> Union[Response, JSONResponse]:
     object_id = get_object_id(id)
     if object_id is None:
         return patient_not_found()
