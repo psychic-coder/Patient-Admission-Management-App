@@ -7,6 +7,7 @@ import {
   getOptions,
   getPatients,
 } from "../api.js";
+import DeleteModal from "../components/DeleteModal.jsx";
 
 function isAbortError(error) {
   return error?.name === "AbortError";
@@ -25,6 +26,8 @@ function PatientListPage() {
   const [loading, setLoading] = useState(true);
   const [patientsError, setPatientsError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
   const [retry, setRetry] = useState(0);
   const [pendingId, setPendingId] = useState("");
 
@@ -100,27 +103,49 @@ function PatientListPage() {
   async function handleDischarge(patient) {
     setPendingId(patient.id);
     setActionError("");
+    setPatients((current) =>
+      current.map((item) =>
+        item.id === patient.id ? { ...item, status: "Discharged" } : item,
+      ),
+    );
     try {
       const updatedPatient = await dischargePatient(patient.id);
       setPatients((current) =>
         current.map((item) => (item.id === patient.id ? updatedPatient : item)),
       );
     } catch (error) {
-      setActionError(error.message);
+      if (error.status === 409) {
+        setPatients((current) =>
+          current.map((item) =>
+            item.id === patient.id ? { ...item, status: "Discharged" } : item,
+          ),
+        );
+      } else {
+        setPatients((current) =>
+          current.map((item) =>
+            item.id === patient.id ? { ...item, status: patient.status } : item,
+          ),
+        );
+        setActionError(error.message);
+      }
     } finally {
       setPendingId("");
     }
   }
 
-  async function handleDelete(patient) {
-    if (!window.confirm(`Delete the record for ${patient.name}?`)) return;
-    setPendingId(patient.id);
-    setActionError("");
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    const patientToDelete = deleteTarget;
+    setPendingId(patientToDelete.id);
+    setDeleteError("");
     try {
-      await deletePatient(patient.id);
-      setPatients((current) => current.filter((item) => item.id !== patient.id));
+      await deletePatient(patientToDelete.id);
+      setPatients((current) =>
+        current.filter((item) => item.id !== patientToDelete.id),
+      );
+      setDeleteTarget(null);
     } catch (error) {
-      setActionError(error.message);
+      setDeleteError(error.message);
     } finally {
       setPendingId("");
     }
@@ -274,7 +299,7 @@ function PatientListPage() {
         ) : (
           <div className="space-y-3">
             {patients.map((patient) => {
-              const isPending = pendingId === patient.id;
+              const isPending = Boolean(pendingId);
               const isDischarged = patient.status === "Discharged";
               return (
                 <article
@@ -317,7 +342,10 @@ function PatientListPage() {
                       <button
                         type="button"
                         className="button-danger-outline"
-                        onClick={() => handleDelete(patient)}
+                        onClick={() => {
+                          setDeleteError("");
+                          setDeleteTarget(patient);
+                        }}
                         disabled={isPending}
                       >
                         Delete
@@ -330,6 +358,14 @@ function PatientListPage() {
           </div>
         )}
       </section>
+
+      <DeleteModal
+        patient={deleteTarget}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        isDeleting={Boolean(deleteTarget && pendingId === deleteTarget.id)}
+        error={deleteError}
+      />
     </div>
   );
 }

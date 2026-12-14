@@ -7,6 +7,7 @@ import {
   getPatient,
   updatePatient,
 } from "../api.js";
+import { getLocalTodayString, validatePatient } from "../validation.js";
 
 const emptyPatient = {
   name: "",
@@ -28,7 +29,7 @@ function PatientFormPage() {
   const navigate = useNavigate();
   const [options, setOptions] = useState(null);
   const [patient, setPatient] = useState(emptyPatient);
-  const [loading, setLoading] = useState(Boolean(id));
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -76,10 +77,13 @@ function PatientFormPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setSaving(true);
     setError("");
-    setFieldErrors({});
 
+    const validation = validatePatient(patient, options);
+    setFieldErrors(validation.errors);
+    if (!validation.isValid) return;
+
+    setSaving(true);
     const payload = { ...patient, age: Number(patient.age) };
     try {
       if (id) {
@@ -89,8 +93,9 @@ function PatientFormPage() {
       }
       navigate("/");
     } catch (error) {
-      setError(error.message);
-      setFieldErrors(error.errors || {});
+      const backendErrors = error.errors || {};
+      setFieldErrors(backendErrors);
+      setError(Object.keys(backendErrors).length ? "" : error.message);
     } finally {
       setSaving(false);
     }
@@ -131,7 +136,7 @@ function PatientFormPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+      <form noValidate onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="field-label sm:col-span-2">
             Patient name
@@ -227,6 +232,7 @@ function PatientFormPage() {
               className={inputClass("admissionDate")}
               type="date"
               value={patient.admissionDate}
+              max={getLocalTodayString()}
               onChange={(event) => updateField("admissionDate", event.target.value)}
               required
             />
@@ -250,7 +256,7 @@ function PatientFormPage() {
         <div className="flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-5 sm:flex-row">
           <Link to="/" className="button-secondary justify-center">Cancel</Link>
           <button type="submit" className="button-primary justify-center" disabled={saving}>
-            {saving ? "Saving…" : id ? "Save changes" : "Create admission"}
+            {saving ? "Saving..." : id ? "Save changes" : "Create admission"}
           </button>
         </div>
       </form>
