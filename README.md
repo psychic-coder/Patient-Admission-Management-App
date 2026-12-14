@@ -24,4 +24,10 @@ The API listens on `http://localhost:8000`. Configure allowed frontend origins w
 
 ## Frontend configuration
 
-Copy `frontend/.env.example` to the frontend's `.env` file and adjust the API URL if needed.
+Copy `frontend/.env.example` to `frontend/.env` and adjust the API URL if needed. Start the Vite development server with:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
